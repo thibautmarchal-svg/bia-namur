@@ -56,6 +56,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Trusted Proxies
+    |--------------------------------------------------------------------------
+    |
+    | IP(s) du/des reverse proxy(s) places devant l'application (reverse proxy
+    | de la VM CBlue). Separe par des virgules. Laisser vide tant que l'IP
+    | n'est pas connue : aucun proxy n'est alors approuve (comportement sur.
+    | Ne JAMAIS mettre "*" : cela reintroduit le host/prefix poisoning.
+    |
+    */
+
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |
