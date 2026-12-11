@@ -2,10 +2,10 @@
 
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ShareSeoDefaults;
+use App\Http\Middleware\TrustProxies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,18 +14,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Reverse proxy (VM CBlue) : n'approuver que l'IP du proxy, et
-        // n'honorer que FOR / PORT / PROTO. On exclut volontairement
-        // X-Forwarded-Host et X-Forwarded-Prefix (vecteur de l'advisory
-        // de generation d'URL) : le domaine est deja fige via APP_URL.
-        if ($proxies = config('app.trusted_proxies')) {
-            $middleware->trustProxies(
-                at: explode(',', $proxies),
-                headers: Request::HEADER_X_FORWARDED_FOR
-                    | Request::HEADER_X_FORWARDED_PORT
-                    | Request::HEADER_X_FORWARDED_PROTO,
-            );
-        }
+        // Reverse proxy (VM CBlue) : approuve via App\Http\Middleware\TrustProxies,
+        // qui lit config('app.trusted_proxies') au runtime (le service config
+        // n'existe pas encore dans ce closure sous Laravel 12).
+        $middleware->prepend(TrustProxies::class);
 
         $middleware->web(append: [
             ShareSeoDefaults::class,
